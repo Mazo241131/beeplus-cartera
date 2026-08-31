@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>BeePlus - Cartera</title>
+<style>
+  :root{
+    --ink:#1c2a24;
+    --ink-soft:#5b6b62;
+    --paper:#f5f2ea;
+    --card:#ffffff;
+    --line:#dcd6c5;
+    --blue:#2c4bcf;
+    --blue-dark:#1c2f8f;
+    --blue-soft:#e2e7fb;
+    --gold:#c9922a;
+    --gold-soft:#f7ead2;
+    --red:#a63a2e;
+    --red-soft:#f6e2df;
+    --green-ok:#2f7d4f;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    background:var(--paper);color:var(--ink);
+  }
+  .app{max-width:720px;margin:0 auto;padding:0 0 40px;}
+  header.top{
+    padding:20px 16px 12px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:var(--paper);z-index:5;
+  }
+  header.top h1{margin:0 0 2px;font-size:20px;font-weight:700;}
+  header.top p{margin:0;font-size:13px;color:var(--ink-soft);}
+  nav.tabs{display:flex;gap:6px;padding:12px 16px 0;position:sticky;top:60px;background:var(--paper);z-index:5;}
+  nav.tabs button{
+    flex:1;padding:10px 4px;border:1px solid var(--line);background:var(--card);
+    border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--ink-soft);cursor:pointer;
+  }
+  nav.tabs button.active{background:var(--blue);border-color:var(--blue);color:#fff;}
+  section.view{padding:16px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px;}
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--ink-soft);margin:0 0 5px;}
+  select, input[type=text], input[type=number], input[type=date], textarea{
+    width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:15px;background:#fff;color:var(--ink);
+  }
+  .row{display:flex;gap:10px;}
+  .row > div{flex:1;}
+  .field{margin-bottom:12px;}
+  .hint{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:4px;}
+  .btn{display:block;width:100%;padding:13px;border:none;border-radius:var(--radius);font-size:15.5px;font-weight:700;cursor:pointer;margin-top:10px;text-align:center;}
+  .btn-primary{background:var(--blue);color:#fff;}
+  .btn-secondary{background:#fff;border:1px solid var(--blue);color:var(--blue);}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink-soft);}
+  .btn-danger{background:#fff;border:1px solid var(--red);color:var(--red);}
+  .empty{text-align:center;padding:30px 14px;color:var(--ink-soft);font-size:14px;}
+  .empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px;}
+  .spinner{text-align:center;padding:30px;color:var(--ink-soft);font-size:13.5px;}
+  .pill{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11.5px;font-weight:700;}
+  .pill.pendiente{background:var(--gold-soft);color:var(--gold);}
+  .pill.vencido{background:var(--red-soft);color:var(--red);}
+  .pill.pagado{background:var(--blue-soft);color:var(--blue-dark);}
+  .stat-grid{display:flex;gap:10px;}
+  .stat-grid .stat{flex:1;text-align:center;}
+  .stat .num{font-size:20px;font-weight:700;}
+  .stat .lbl{font-size:11.5px;color:var(--ink-soft);margin-top:2px;}
+  .stat .num.alert{color:var(--red);}
+  .cuenta-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:13px 14px;margin-bottom:10px;}
+  .cuenta-card.is-vencido{border-color:var(--red);}
+  .cuenta-card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
+  .cuenta-card .cliente{font-size:15.5px;font-weight:700;}
+  .cuenta-card .meta{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .cuenta-card .amounts{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);}
+  .cuenta-card .saldo{font-size:17px;font-weight:700;}
+  .cuenta-card .saldo .of{font-size:12px;font-weight:500;color:var(--ink-soft);}
+  .abonos-list{margin:8px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--ink-soft);}
+  .abonos-list li{padding:3px 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;}
+  .abonos-list li:last-child{border-bottom:none;}
+  .foot-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+  .foot-actions button{flex:1;min-width:110px;padding:9px 8px;border:1px solid var(--line);background:#fff;border-radius:7px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .foot-actions button.primary{background:var(--blue);border-color:var(--blue);color:#fff;}
+  .foot-actions button.danger{color:var(--red);border-color:var(--red-soft);}
+  .subtabs{display:flex;gap:6px;margin-bottom:12px;}
+  .subtabs button{flex:1;padding:8px 4px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:12.5px;font-weight:600;color:var(--ink-soft);cursor:pointer;}
+  .subtabs button.active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .client-row{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px;cursor:pointer;}
+  .client-row .cr-name{font-size:15px;font-weight:700;}
+  .client-row .cr-total{font-size:15px;font-weight:700;color:var(--blue-dark);}
+  .client-row .cr-meta{font-size:12.5px;color:var(--ink-soft);margin-top:3px;}
+  .client-row .cr-head{display:flex;justify-content:space-between;align-items:baseline;}
+  .client-row .cr-chevron{font-size:11px;color:var(--ink-soft);transition:transform .2s;}
+  .client-row.open .cr-chevron{transform:rotate(180deg);}
+  .client-detail{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+  .client-row.open .client-detail{display:block;}
+  .cd-item{padding:7px 0;border-bottom:1px dashed var(--line);font-size:12.5px;}
+  .cd-item:last-child{border-bottom:none;}
+  .cd-item .cd-head{display:flex;justify-content:space-between;font-weight:600;color:var(--ink);}
+  .cd-item .cd-meta{color:var(--ink-soft);margin-top:1px;}
+  .toast{
+    position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--blue-dark);color:#fff;
+    padding:11px 20px;border-radius:8px;font-size:14px;font-weight:600;z-index:50;box-shadow:0 3px 10px rgba(0,0,0,.2);
+    opacity:0;transition:opacity .25s;pointer-events:none;
+  }
+  .toast.show{opacity:1;}
+  .modal-backdrop{position:fixed;inset:0;background:rgba(20,25,20,.4);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s;}
+  .modal-backdrop.show{opacity:1;pointer-events:auto;}
+  .modal{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;transform:translateY(100%);transition:transform .25s ease;}
+  .modal.show{transform:translateY(0);}
+  .modal-inner{max-width:720px;width:100%;margin:0 12px;background:var(--card);border-radius:16px 16px 0 0;padding:16px 16px 26px;max-height:80vh;overflow-y:auto;box-shadow:0 -6px 20px rgba(0,0,0,.2);}
+  .modal-inner .sheet-handle{width:38px;height:4px;background:var(--line);border-radius:3px;margin:0 auto 12px;}
+  .modal-inner .sheet-title{font-size:15.5px;font-weight:700;margin-bottom:12px;}
+  .log-item{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--line);}
+  .log-item:last-child{border-bottom:none;}
+  .log-dot{width:9px;height:9px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+  .log-dot.cuenta{background:var(--blue);}
+  .log-dot.abono{background:var(--green-ok);}
+  .log-dot.pago_total{background:var(--green-ok);}
+  .log-dot.eliminacion{background:var(--red);}
+  .log-dot.edicion{background:var(--gold);}
+  .log-dot.importacion{background:var(--gold);}
+  .log-body{flex:1;}
+  .log-title{font-size:13.5px;font-weight:600;}
+  .log-meta{font-size:11.5px;color:var(--ink-soft);margin-top:1px;}
+  .log-amount{font-size:13.5px;font-weight:700;white-space:nowrap;}
+  .month-row{padding:10px 0;border-bottom:1px dashed var(--line);}
+  .month-row:last-child{border-bottom:none;}
+  .month-row .mr-head{display:flex;justify-content:space-between;font-weight:700;font-size:13.5px;margin-bottom:3px;}
+  .month-row .mr-meta{font-size:12px;color:var(--ink-soft);}
+  .trend-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);}
+  .trend-row:last-child{border-bottom:none;}
+  .trend-date{font-size:11.5px;color:var(--ink-soft);width:78px;flex-shrink:0;}
+  .trend-bar-wrap{flex:1;background:var(--paper);border-radius:5px;height:14px;overflow:hidden;}
+  .trend-bar{height:100%;background:var(--red);border-radius:5px;}
+  .trend-val{font-size:12px;font-weight:600;width:78px;text-align:right;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <h1>BeePlus &mdash; cartera</h1>
+    <p>Cuentas por cobrar, aparte del pedidos · abre siempre este mismo enlace</p>
+  </header>
+  <nav class="tabs">
+    <button data-tab="resumen" class="active">Resumen</button>
+    <button data-tab="cuentas">Cuentas</button>
+    <button data-tab="clientes">Clientes</button>
+    <button data-tab="historial">Historial</button>
+  </nav>
+  <section class="view" id="view-resumen"></section>
+  <section class="view" id="view-cuentas" style="display:none;"></section>
+  <section class="view" id="view-clientes" style="display:none;"></section>
+  <section class="view" id="view-historial" style="display:none;"></section>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-backdrop" id="modal-backdrop"></div>
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="modal-title">Título</div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+// Shared backend: Supabase (misma base que beeplus-pedidos). Cartera guarda
+// sus propias claves ('cuentas', 'historial', 'snapshots') en la misma tabla
+// app_state, así que no choca con las claves de Pedidos ('catalog', 'orders', etc).
+const SUPABASE_URL = 'https://ualidmsuubpomdbhwndf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_04GI4Gn0vZvAsZ3DSpyC3Q_LtY_vWc6';
+let sb = null;
+try{
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}catch(e){
+  console.error('No se pudo inicializar Supabase (¿sin conexión?)', e);
+}
+
+function conTimeout(promise, ms){
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => setTimeout(() => reject(new Error('tiempo de espera agotado')), ms))
+  ]);
+}
+window.storage = {
+  async get(key){
+    try{
+      if(!sb) throw new Error('Sin conexión con el servidor');
+      const { data, error } = await conTimeout(
+        sb.from('app_state').select('value').eq('key', key).maybeSingle(),
+        8000
+      );
+      if(error) throw error;
+      const value = data ? data.value : null;
+      if(value !== null) localStorage.setItem('beeplus_cache_' + key, value);
+      return { value };
+    }catch(e){
+      // Sin conexión o muy lenta: usamos el último valor bueno conocido.
+      return { value: localStorage.getItem('beeplus_cache_' + key) };
+    }
+  },
+  async set(key, value){
+    localStorage.setItem('beeplus_cache_' + key, value);
+    if(!sb) throw new Error('Sin conexión con el servidor');
+    const { error } = await conTimeout(
+      sb.from('app_state').upsert({ key, value, updated_at: new Date().toISOString() }),
+      8000
+    );
+    if(error) throw error;
+  }
+};
+
+let cuentas = [];
+let cuentasLoaded = false;
+let historial = [];
+let historialLoaded = false;
+let snapshots = [];
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function fmt(n){ return '$' + Math.round(n).toLocaleString('es-CO'); }
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function addDays(dateStr, days){
+  const d = new Date(dateStr + 'T00:00:00');
+  d.setDate(d.getDate() + Number(days||0));
+  return d.toISOString().slice(0,10);
+}
+function diasEntre(a, b){
+  return Math.floor((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / (1000*60*60*24));
+}
+
+function csvEscape(val){
+  const s = (val===null || val===undefined) ? '' : String(val);
+  if(/[",\n]/.test(s)) return '"' + s.replace(/"/g,'""') + '"';
+  return s;
+}
+function downloadCSV(filename, headers, rows){
+  const lines = [headers.map(csvEscape).join(',')].concat(rows.map(r => r.map(csvEscape).join(',')));
+  const csv = '﻿' + lines.join('\n');
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Descarga lista: ' + filename);
+}
+function exportCarteraCSV(){
+  const headers = ['Cliente','Fecha','Vence','Monto','Abonado','Saldo','Estado','Notas'];
+  const rows = cuentas.map(c => {
+    const info = calcCuenta(c);
+    return [c.cliente, c.fecha, c.fechaVenc, c.monto, info.abonado, info.saldo, info.estado, c.notas||''];
+  });
+  downloadCSV('beeplus_cartera.csv', headers, rows);
+}
+
+// ---------- Importar cartera desde CSV ----------
+function parseCSV(text){
+  const rows = [];
+  let row = [], field = '', inQuotes = false;
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(inQuotes){
+      if(ch === '"'){
+        if(text[i+1] === '"'){ field += '"'; i++; }
+        else inQuotes = false;
+      } else field += ch;
+    } else {
+      if(ch === '"') inQuotes = true;
+      else if(ch === ','){ row.push(field); field = ''; }
+      else if(ch === '\n'){ row.push(field); rows.push(row); row = []; field = ''; }
+      else if(ch === '\r'){ /* ignorar */ }
+      else field += ch;
+    }
+  }
+  if(field.length > 0 || row.length > 0){ row.push(field); rows.push(row); }
+  if(rows.length && rows[0][0]) rows[0][0] = rows[0][0].replace(/^﻿/, '');
+  return rows.filter(r => r.some(c => c.trim() !== ''));
+}
+async function importarCarteraCSV(file){
+  const text = await file.text();
+  const rows = parseCSV(text);
+  if(rows.length < 2){ showToast('El archivo no tiene datos para importar'); return; }
+  const headers = rows[0].map(h => h.trim().toLowerCase());
+  const idx = (name) => headers.indexOf(name);
+  const iCliente = idx('cliente');
+  const iMonto = idx('monto');
+  const iFecha = idx('fecha');
+  const iVence = idx('vence');
+  const iAbonado = idx('abonado');
+  const iNotas = idx('notas');
+  if(iCliente === -1 || iMonto === -1){
+    showToast('El CSV debe tener al menos columnas "Cliente" y "Monto"');
+    return;
+  }
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+  const hoy = todayISO();
+  let importadas = 0, saltadas = 0, totalImportado = 0;
+  for(let r=1;r<rows.length;r++){
+    const row = rows[r];
+    const cliente = (row[iCliente]||'').trim();
+    const monto = parseFloat((row[iMonto]||'').replace(/[^0-9.\-]/g,''));
+    if(!cliente || isNaN(monto) || monto<=0){ saltadas++; continue; }
+    const fechaRaw = iFecha!==-1 ? (row[iFecha]||'').trim() : '';
+    const fecha = isoDate.test(fechaRaw) ? fechaRaw : hoy;
+    const venceRaw = iVence!==-1 ? (row[iVence]||'').trim() : '';
+    const fechaVenc = isoDate.test(venceRaw) ? venceRaw : addDays(fecha, 15);
+    const notas = iNotas!==-1 ? (row[iNotas]||'').trim() : '';
+    const abonos = [];
+    if(iAbonado!==-1){
+      const abonado = parseFloat((row[iAbonado]||'').replace(/[^0-9.\-]/g,''));
+      if(!isNaN(abonado) && abonado>0){
+        abonos.push({monto: Math.min(abonado, monto), fecha, nota:'Abono inicial (importado)'});
+      }
+    }
+    cuentas.push({ id:'c_'+Date.now()+'_'+importadas+'_'+Math.floor(Math.random()*1000), cliente, monto, fecha, fechaVenc, notas, abonos });
+    importadas++;
+    totalImportado += monto;
+  }
+  if(importadas>0){
+    await saveCuentas();
+    await logHistorial('importacion', 'Importación CSV', totalImportado, `${importadas} cuenta(s) importada(s)` + (saltadas>0?`, ${saltadas} fila(s) omitida(s)`:''));
+  }
+  showToast(`Importadas ${importadas} cuenta(s)` + (saltadas>0 ? `, ${saltadas} fila(s) omitida(s)` : ''));
+  renderActiveTab();
+}
+
+// ---------- Storage ----------
+async function loadCuentas(){
+  try{
+    const res = await window.storage.get('cuentas', true);
+    cuentas = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ cuentas = []; }
+  cuentasLoaded = true;
+}
+async function saveCuentas(){
+  try{ await window.storage.set('cuentas', JSON.stringify(cuentas), true); }
+  catch(e){ showToast('No se pudo guardar'); }
+}
+
+function clientesUnicos(){
+  const vistos = new Map();
+  cuentas.forEach(c=>{
+    const key = c.cliente.trim().toLowerCase();
+    if(!vistos.has(key)) vistos.set(key, c.cliente.trim());
+  });
+  return Array.from(vistos.values()).sort((a,b)=>a.localeCompare(b));
+}
+function clientesDatalistHtml(datalistId){
+  return `<datalist id="${datalistId}">${clientesUnicos().map(n=>`<option value="${escapeHtml(n)}">`).join('')}</datalist>`;
+}
+function calcCuenta(c){
+  const abonado = (c.abonos||[]).reduce((s,a)=>s+a.monto, 0);
+  const saldo = c.monto - abonado;
+  let estado = 'pendiente';
+  if(saldo <= 0) estado = 'pagado';
+  else if(c.fechaVenc && c.fechaVenc < todayISO()) estado = 'vencido';
+  return {abonado, saldo, estado};
+}
+
+// ---------- Historial (registro de movimientos) ----------
+async function loadHistorial(){
+  try{
+    const res = await window.storage.get('historial', true);
+    historial = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ historial = []; }
+  historialLoaded = true;
+}
+async function saveHistorial(){
+  try{ await window.storage.set('historial', JSON.stringify(historial), true); }
+  catch(e){ /* no bloquea la operación principal si falla el registro */ }
+}
+async function logHistorial(tipo, cliente, monto, detalle){
+  if(!historialLoaded) await loadHistorial();
+  historial.unshift({ id:'h_'+Date.now()+'_'+Math.floor(Math.random()*1000), ts: Date.now(), fecha: todayISO(), tipo, cliente, monto, detalle: detalle||'' });
+  await saveHistorial();
+}
+
+// ---------- Snapshots (cartera vencida en el tiempo) ----------
+async function loadSnapshots(){
+  try{
+    const res = await window.storage.get('snapshots', true);
+    snapshots = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){ snapshots = []; }
+}
+async function saveSnapshots(){
+  try{ await window.storage.set('snapshots', JSON.stringify(snapshots), true); }
+  catch(e){ /* no crítico */ }
+}
+async function tomarSnapshotSiHaceFalta(){
+  await loadSnapshots();
+  const hoy = todayISO();
+  if(snapshots.length && snapshots[snapshots.length-1].fecha === hoy) return; // ya hay uno de hoy
+  const activas = cuentas.map(c=>calcCuenta(c)).filter(info=>info.estado!=='pagado');
+  const totalCartera = activas.reduce((s,i)=>s+i.saldo, 0);
+  const totalVencido = activas.filter(i=>i.estado==='vencido').reduce((s,i)=>s+i.saldo, 0);
+  snapshots.push({ fecha: hoy, totalCartera, totalVencido });
+  if(snapshots.length > 180) snapshots = snapshots.slice(-180); // no crecer indefinidamente
+  await saveSnapshots();
+}
+
+// ---------- Tabs ----------
+document.querySelectorAll('nav.tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    ['resumen','cuentas','clientes','historial'].forEach(t=>{
+      document.getElementById('view-'+t).style.display = (t===btn.dataset.tab) ? 'block' : 'none';
+    });
+    if(btn.dataset.tab === 'resumen') renderResumen();
+    if(btn.dataset.tab === 'cuentas') renderCuentas();
+    if(btn.dataset.tab === 'clientes') renderClientes();
+    if(btn.dataset.tab === 'historial') renderHistorial();
+  });
+});
+
+// ---------- Modal helpers ----------
+function openModal(title, bodyHtml){
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML = bodyHtml;
+  document.getElementById('modal-backdrop').classList.add('show');
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal(){
+  document.getElementById('modal-backdrop').classList.remove('show');
+  document.getElementById('modal').classList.remove('show');
+}
+document.getElementById('modal-backdrop').addEventListener('click', closeModal);
+
+// ---------- Nueva cuenta ----------
+function openNuevaCuenta(){
+  openModal('Nueva cuenta por cobrar', `
+    <div class="field"><label>Droguería / cliente</label><input type="text" id="nc-cliente" list="nc-clientes-list" placeholder="Nombre de la droguería" autocomplete="off">${clientesDatalistHtml('nc-clientes-list')}</div>
+    <div class="row">
+      <div class="field"><label>Monto</label><input type="number" id="nc-monto" placeholder="0"></div>
+      <div class="field"><label>Plazo (días)</label><input type="number" id="nc-plazo" value="15"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Fecha</label><input type="date" id="nc-fecha" value="${todayISO()}"></div>
+      <div class="field"><label>Vence</label><input type="date" id="nc-vence" value="${addDays(todayISO(),15)}"></div>
+    </div>
+    <div class="field"><label>Notas (opcional)</label><input type="text" id="nc-notas" placeholder="Ej: factura #123"></div>
+    <button class="btn btn-primary" id="btn-crear-cuenta">Guardar cuenta</button>
+  `);
+  const fechaEl = document.getElementById('nc-fecha');
+  const plazoEl = document.getElementById('nc-plazo');
+  const venceEl = document.getElementById('nc-vence');
+  const syncVence = ()=>{ venceEl.value = addDays(fechaEl.value || todayISO(), plazoEl.value || 0); };
+  plazoEl.addEventListener('input', syncVence);
+  fechaEl.addEventListener('input', syncVence);
+  document.getElementById('btn-crear-cuenta').addEventListener('click', async ()=>{
+    const cliente = document.getElementById('nc-cliente').value.trim();
+    const monto = parseFloat(document.getElementById('nc-monto').value);
+    const fecha = fechaEl.value || todayISO();
+    const fechaVenc = venceEl.value || fecha;
+    const notas = document.getElementById('nc-notas').value.trim();
+    if(!cliente || isNaN(monto) || monto<=0){ showToast('Completa cliente y monto'); return; }
+    cuentas.unshift({ id:'c_'+Date.now(), cliente, monto, fecha, fechaVenc, notas, abonos:[] });
+    await saveCuentas();
+    await logHistorial('cuenta', cliente, monto, notas);
+    closeModal();
+    showToast('Cuenta guardada');
+    renderActiveTab();
+  });
+}
+
+// ---------- Editar cuenta ----------
+function openEditarCuenta(id){
+  const c = cuentas.find(x=>x.id===id);
+  if(!c) return;
+  const plazoInicial = diasEntre(c.fecha, c.fechaVenc);
+  openModal('Editar cuenta — ' + c.cliente, `
+    <div class="field"><label>Droguería / cliente</label><input type="text" id="ec-cliente" list="ec-clientes-list" value="${escapeHtml(c.cliente)}" autocomplete="off">${clientesDatalistHtml('ec-clientes-list')}</div>
+    <div class="row">
+      <div class="field"><label>Monto</label><input type="number" id="ec-monto" value="${c.monto}"></div>
+      <div class="field"><label>Plazo (días)</label><input type="number" id="ec-plazo" value="${plazoInicial}"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Fecha</label><input type="date" id="ec-fecha" value="${c.fecha}"></div>
+      <div class="field"><label>Vence</label><input type="date" id="ec-vence" value="${c.fechaVenc}"></div>
+    </div>
+    <div class="field"><label>Notas (opcional)</label><input type="text" id="ec-notas" value="${escapeHtml(c.notas||'')}"></div>
+    <button class="btn btn-primary" id="btn-guardar-edicion">Guardar cambios</button>
+  `);
+  const fechaEl = document.getElementById('ec-fecha');
+  const plazoEl = document.getElementById('ec-plazo');
+  const venceEl = document.getElementById('ec-vence');
+  const syncVence = ()=>{ venceEl.value = addDays(fechaEl.value || todayISO(), plazoEl.value || 0); };
+  plazoEl.addEventListener('input', syncVence);
+  fechaEl.addEventListener('input', syncVence);
+  document.getElementById('btn-guardar-edicion').addEventListener('click', async ()=>{
+    const cliente = document.getElementById('ec-cliente').value.trim();
+    const monto = parseFloat(document.getElementById('ec-monto').value);
+    const fecha = fechaEl.value || todayISO();
+    const fechaVenc = venceEl.value || fecha;
+    const notas = document.getElementById('ec-notas').value.trim();
+    if(!cliente || isNaN(monto) || monto<=0){ showToast('Completa cliente y monto'); return; }
+    c.cliente = cliente; c.monto = monto; c.fecha = fecha; c.fechaVenc = fechaVenc; c.notas = notas;
+    await saveCuentas();
+    await logHistorial('edicion', cliente, monto, 'Cuenta editada');
+    closeModal();
+    showToast('Cuenta actualizada');
+    renderActiveTab();
+  });
+}
+
+// ---------- Registrar abono ----------
+function openAbono(id){
+  const c = cuentas.find(x=>x.id===id);
+  const info = calcCuenta(c);
+  openModal('Registrar abono — ' + c.cliente, `
+    <div class="hint" style="margin-bottom:10px;">Saldo actual: <b style="color:var(--ink);">${fmt(info.saldo)}</b></div>
+    <div class="field"><label>Monto del abono</label><input type="number" id="ab-monto" placeholder="0"></div>
+    <div class="field"><label>Fecha</label><input type="date" id="ab-fecha" value="${todayISO()}"></div>
+    <div class="field"><label>Nota (opcional)</label><input type="text" id="ab-nota" placeholder="Ej: pago en efectivo"></div>
+    <button class="btn btn-primary" id="btn-guardar-abono">Guardar abono</button>
+  `);
+  document.getElementById('btn-guardar-abono').addEventListener('click', async ()=>{
+    const monto = parseFloat(document.getElementById('ab-monto').value);
+    const fecha = document.getElementById('ab-fecha').value || todayISO();
+    const nota = document.getElementById('ab-nota').value.trim();
+    if(isNaN(monto) || monto<=0){ showToast('Escribe un monto válido'); return; }
+    c.abonos = c.abonos || [];
+    c.abonos.push({monto, fecha, nota});
+    await saveCuentas();
+    await logHistorial('abono', c.cliente, monto, nota);
+    closeModal();
+    showToast('Abono guardado');
+    renderActiveTab();
+  });
+}
+
+function renderActiveTab(){
+  const active = document.querySelector('nav.tabs button.active').dataset.tab;
+  if(active==='resumen') renderResumen();
+  if(active==='cuentas') renderCuentas();
+  if(active==='clientes') renderClientes();
+}
+
+// ================= RESUMEN =================
+async function renderResumen(){
+  const el = document.getElementById('view-resumen');
+  el.innerHTML = '<div class="spinner">Cargando...</div>';
+  if(!cuentasLoaded) await loadCuentas();
+  drawResumen();
+}
+function drawResumen(){
+  const el = document.getElementById('view-resumen');
+  const activas = cuentas.map(c=>({c, info:calcCuenta(c)})).filter(x=>x.info.estado!=='pagado');
+  const totalCartera = activas.reduce((s,x)=>s+x.info.saldo, 0);
+  const vencidas = activas.filter(x=>x.info.estado==='vencido');
+  const totalVencido = vencidas.reduce((s,x)=>s+x.info.saldo, 0);
+  const clientesConDeuda = new Set(activas.map(x=>x.c.cliente.trim().toLowerCase())).size;
+
+  el.innerHTML = `
+    <div class="card">
+      <label>Cartera actual</label>
+      <div class="stat-grid" style="margin-top:8px;">
+        <div class="stat"><div class="num">${fmt(totalCartera)}</div><div class="lbl">Por cobrar</div></div>
+        <div class="stat"><div class="num ${totalVencido>0?'alert':''}">${fmt(totalVencido)}</div><div class="lbl">Vencido</div></div>
+        <div class="stat"><div class="num">${clientesConDeuda}</div><div class="lbl">Droguerías con deuda</div></div>
+      </div>
+      <button class="btn btn-primary" id="btn-nueva-cuenta-top">+ Nueva cuenta</button>
+    </div>
+    <div class="card">
+      <label>Vencidas (${vencidas.length})</label>
+      ${vencidas.length===0 ? '<div class="hint">No tienes cuentas vencidas — buen trabajo.</div>' :
+        vencidas.sort((a,b)=>a.c.fechaVenc.localeCompare(b.c.fechaVenc)).map(x=>`
+        <div class="cart-item" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);">
+          <div><div style="font-weight:600;font-size:13.5px;">${escapeHtml(x.c.cliente)}</div><div class="hint">${diasEntre(x.c.fechaVenc, todayISO())} días de vencida</div></div>
+          <div style="font-weight:700;">${fmt(x.info.saldo)}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card">
+      <label>Respaldo</label>
+      <div class="hint" style="margin-bottom:10px;">Descarga una copia en Excel/CSV para guardarla en tu correo o Drive.</div>
+      <button class="btn btn-secondary" id="btn-export">Exportar cartera</button>
+    </div>
+    <div class="card">
+      <label>Cargar cartera existente</label>
+      <div class="hint" style="margin-bottom:10px;">Sube un CSV con columnas <b>Cliente, Monto</b> (y opcionalmente Fecha, Vence, Abonado, Notas — fechas en formato AAAA-MM-DD). Si no pones Fecha/Vence, se usan hoy y 15 días de plazo.</div>
+      <button class="btn btn-secondary" id="btn-import">Importar cartera (CSV)</button>
+      <input type="file" id="input-import-csv" accept=".csv,text/csv" style="display:none;">
+    </div>
+  `;
+  document.getElementById('btn-nueva-cuenta-top').addEventListener('click', openNuevaCuenta);
+  document.getElementById('btn-export').addEventListener('click', exportCarteraCSV);
+  const inputImport = document.getElementById('input-import-csv');
+  document.getElementById('btn-import').addEventListener('click', ()=> inputImport.click());
+  inputImport.addEventListener('change', async ()=>{
+    const file = inputImport.files[0];
+    inputImport.value = '';
+    if(!file) return;
+    await importarCarteraCSV(file);
+  });
+}
+
+// ================= CUENTAS =================
+let cuentasSubtab = 'activas';
+async function renderCuentas(){
+  const el = document.getElementById('view-cuentas');
+  el.innerHTML = '<div class="spinner">Cargando...</div>';
+  if(!cuentasLoaded) await loadCuentas();
+  drawCuentas();
+}
+function drawCuentas(){
+  const el = document.getElementById('view-cuentas');
+  const subtabsHtml = `
+    <div class="subtabs">
+      <button data-sub="activas" class="${cuentasSubtab==='activas'?'active':''}">Activas</button>
+      <button data-sub="vencidas" class="${cuentasSubtab==='vencidas'?'active':''}">Vencidas</button>
+      <button data-sub="pagadas" class="${cuentasSubtab==='pagadas'?'active':''}">Pagadas</button>
+    </div>
+  `;
+  const withInfo = cuentas.map(c=>({c, info:calcCuenta(c)}));
+  let list;
+  if(cuentasSubtab==='activas') list = withInfo.filter(x=>x.info.estado!=='pagado');
+  else if(cuentasSubtab==='vencidas') list = withInfo.filter(x=>x.info.estado==='vencido');
+  else list = withInfo.filter(x=>x.info.estado==='pagado');
+  list.sort((a,b)=> a.c.fechaVenc.localeCompare(b.c.fechaVenc));
+
+  el.innerHTML = `<button class="btn btn-primary" id="btn-nueva-cuenta">+ Nueva cuenta</button>` + subtabsHtml + (
+    list.length===0
+    ? `<div class="empty"><b>No hay cuentas aquí</b>Cambia de pestaña o crea una nueva cuenta por cobrar.</div>`
+    : list.map(x=>{
+        const c = x.c, info = x.info;
+        return `
+        <div class="cuenta-card ${info.estado==='vencido'?'is-vencido':''}">
+          <div class="head">
+            <div>
+              <div class="cliente">${escapeHtml(c.cliente)}</div>
+              <div class="meta">Desde ${c.fecha} · vence ${c.fechaVenc}${c.notas ? ' · '+escapeHtml(c.notas) : ''}</div>
+            </div>
+            <span class="pill ${info.estado}">${info.estado}</span>
+          </div>
+          ${(c.abonos&&c.abonos.length>0) ? `<ul class="abonos-list">${c.abonos.map(a=>`<li><span>${a.fecha}${a.nota?' · '+escapeHtml(a.nota):''}</span><span>${fmt(a.monto)}</span></li>`).join('')}</ul>` : ''}
+          <div class="amounts">
+            <span class="hint">Monto original: ${fmt(c.monto)}</span>
+            <span class="saldo">${fmt(info.saldo)} <span class="of">saldo</span></span>
+          </div>
+          ${info.estado!=='pagado' ? `
+          <div class="foot-actions">
+            <button class="primary" data-abono="${c.id}">Registrar abono</button>
+            <button data-pagar="${c.id}">Marcar pagada</button>
+            <button data-editar="${c.id}">Editar</button>
+            <button class="danger" data-del="${c.id}">Eliminar</button>
+          </div>` : `
+          <div class="foot-actions">
+            <button data-editar="${c.id}">Editar</button>
+            <button class="danger" data-del="${c.id}">Eliminar</button>
+          </div>`}
+        </div>`;
+      }).join('')
+  );
+
+  document.getElementById('btn-nueva-cuenta').addEventListener('click', openNuevaCuenta);
+  el.querySelectorAll('.subtabs button').forEach(b=>{
+    b.addEventListener('click', ()=>{ cuentasSubtab = b.dataset.sub; drawCuentas(); });
+  });
+  el.querySelectorAll('[data-abono]').forEach(b=>{
+    b.addEventListener('click', ()=> openAbono(b.dataset.abono));
+  });
+  el.querySelectorAll('[data-editar]').forEach(b=>{
+    b.addEventListener('click', ()=> openEditarCuenta(b.dataset.editar));
+  });
+  el.querySelectorAll('[data-pagar]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const c = cuentas.find(x=>x.id===b.dataset.pagar);
+      const info = calcCuenta(c);
+      if(info.saldo > 0){
+        c.abonos = c.abonos || [];
+        c.abonos.push({monto: info.saldo, fecha: todayISO(), nota:'Pago total'});
+        await saveCuentas();
+        await logHistorial('pago_total', c.cliente, info.saldo, 'Pago total');
+        showToast('Cuenta marcada como pagada');
+        drawCuentas();
+      }
+    });
+  });
+  el.querySelectorAll('[data-del]').forEach(b=>{
+    b.addEventListener('click', async ()=>{
+      const c = cuentas.find(x=>x.id===b.dataset.del);
+      if(!window.confirm(`¿Eliminar la cuenta de "${c.cliente}" por ${fmt(c.monto)}? Esta acción no se puede deshacer.`)) return;
+      cuentas = cuentas.filter(x=>x.id!==b.dataset.del);
+      await saveCuentas();
+      await logHistorial('eliminacion', c.cliente, c.monto, 'Cuenta eliminada');
+      drawCuentas();
+    });
+  });
+}
+
+// ================= CLIENTES =================
+async function renderClientes(){
+  const el = document.getElementById('view-clientes');
+  el.innerHTML = '<div class="spinner">Cargando...</div>';
+  if(!cuentasLoaded) await loadCuentas();
+  drawClientesCartera();
+}
+function drawClientesCartera(){
+  const el = document.getElementById('view-clientes');
+  const groups = {};
+  cuentas.forEach(c=>{
+    const key = c.cliente.trim().toLowerCase();
+    if(!groups[key]) groups[key] = {nombre:c.cliente, cuentas:[]};
+    groups[key].cuentas.push(c);
+  });
+  const list = Object.values(groups).map(g=>{
+    const withInfo = g.cuentas.map(c=>({c, info:calcCuenta(c)}));
+    const saldoTotal = withInfo.reduce((s,x)=> s + (x.info.estado!=='pagado' ? x.info.saldo : 0), 0);
+    const tieneVencidas = withInfo.some(x=>x.info.estado==='vencido');
+    return {...g, saldoTotal, tieneVencidas, withInfo};
+  }).filter(g=>g.saldoTotal > 0)
+    .sort((a,b)=> b.saldoTotal - a.saldoTotal);
+
+  if(list.length===0){
+    el.innerHTML = `<div class="empty"><b>Nadie te debe por ahora</b>Los clientes con saldo pendiente aparecerán aquí.</div>`;
+    return;
+  }
+  el.innerHTML = list.map((g, gi)=>{
+    const activas = g.withInfo.filter(x=>x.info.estado!=='pagado').sort((a,b)=>a.c.fechaVenc.localeCompare(b.c.fechaVenc));
+    return `
+    <div class="client-row" data-gi="${gi}">
+      <div class="cr-head">
+        <div class="cr-name">${escapeHtml(g.nombre)}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="cr-total" style="${g.tieneVencidas?'color:var(--red);':''}">${fmt(g.saldoTotal)}</div>
+          <span class="cr-chevron">&#9660;</span>
+        </div>
+      </div>
+      <div class="cr-meta">${activas.length} cuenta(s) activa(s)${g.tieneVencidas?' · tiene vencidas':''} — toca para ver el detalle</div>
+      <div class="client-detail">
+        ${activas.map(x=>`
+          <div class="cd-item">
+            <div class="cd-head"><span>${x.c.fecha}${x.c.notas?' · '+escapeHtml(x.c.notas):''}</span><span class="pill ${x.info.estado}" style="font-size:10.5px;">${x.info.estado}</span></div>
+            <div class="cd-meta">Monto: ${fmt(x.c.monto)} · Abonado: ${fmt(x.info.abonado)} · Vence: ${x.c.fechaVenc}</div>
+            <div class="cd-meta" style="color:var(--ink);font-weight:700;">Saldo: ${fmt(x.info.saldo)}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  }).join('');
+  el.querySelectorAll('.client-row').forEach(row=>{
+    row.addEventListener('click', ()=> row.classList.toggle('open'));
+  });
+}
+
+// ================= HISTORIAL =================
+let historialSubtab = 'movimientos';
+async function renderHistorial(){
+  const el = document.getElementById('view-historial');
+  el.innerHTML = '<div class="spinner">Cargando...</div>';
+  if(!cuentasLoaded) await loadCuentas();
+  if(!historialLoaded) await loadHistorial();
+  if(snapshots.length === 0) await loadSnapshots();
+  drawHistorial();
+}
+const TIPO_LABEL = {
+  cuenta: 'Cuenta nueva',
+  abono: 'Abono',
+  pago_total: 'Pago total',
+  eliminacion: 'Cuenta eliminada',
+  edicion: 'Cuenta editada',
+  importacion: 'Importación CSV'
+};
+function drawHistorial(){
+  const el = document.getElementById('view-historial');
+  const subtabsHtml = `
+    <div class="subtabs">
+      <button data-sub="movimientos" class="${historialSubtab==='movimientos'?'active':''}">Movimientos</button>
+      <button data-sub="mensual" class="${historialSubtab==='mensual'?'active':''}">Resumen mensual</button>
+      <button data-sub="vencida" class="${historialSubtab==='vencida'?'active':''}">Vencida en el tiempo</button>
+    </div>
+  `;
+  let body = '';
+  if(historialSubtab === 'movimientos'){
+    body = historial.length === 0
+      ? `<div class="empty"><b>Aún no hay movimientos</b>Cada cuenta, abono o pago que registres va a aparecer aquí con su fecha.</div>`
+      : `<div class="card">` + historial.map(h => `
+        <div class="log-item">
+          <span class="log-dot ${h.tipo}"></span>
+          <div class="log-body">
+            <div class="log-title">${TIPO_LABEL[h.tipo] || h.tipo} — ${escapeHtml(h.cliente)}</div>
+            <div class="log-meta">${h.fecha}${h.detalle ? ' · '+escapeHtml(h.detalle) : ''}</div>
+          </div>
+          <div class="log-amount" style="color:${h.tipo==='eliminacion'?'var(--red)':'var(--ink)'};">${fmt(h.monto)}</div>
+        </div>
+      `).join('') + `</div>`;
+  } else if(historialSubtab === 'mensual'){
+    // Agrupa lo generado (cuentas nuevas) y lo cobrado (abonos + pagos totales) por mes calendario
+    const meses = {};
+    const ensureMes = (key) => { if(!meses[key]) meses[key] = {generado:0, cobrado:0}; return meses[key]; };
+    cuentas.forEach(c=>{
+      const key = c.fecha.slice(0,7);
+      ensureMes(key).generado += c.monto;
+      (c.abonos||[]).forEach(a=>{ ensureMes(a.fecha.slice(0,7)).cobrado += a.monto; });
+    });
+    const keys = Object.keys(meses).sort().reverse();
+    body = keys.length === 0
+      ? `<div class="empty"><b>Todavía no hay historial mensual</b>En cuanto registres cuentas y abonos, cada mes va a aparecer resumido aquí.</div>`
+      : `<div class="card">` + keys.map(k=>{
+          const m = meses[k];
+          const [y, mm] = k.split('-');
+          const nombreMes = new Date(y, mm-1, 1).toLocaleDateString('es-CO', {month:'long', year:'numeric'});
+          return `
+          <div class="month-row">
+            <div class="mr-head"><span>${nombreMes}</span><span>${fmt(m.cobrado)} cobrado</span></div>
+            <div class="mr-meta">Cuentas generadas: ${fmt(m.generado)}</div>
+          </div>`;
+        }).join('') + `</div>`;
+  } else {
+    const list = snapshots.slice().sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    const maxVal = Math.max(1, ...list.map(s=>s.totalVencido));
+    body = list.length === 0
+      ? `<div class="empty"><b>Aún no hay datos históricos</b>Cada día que abras la app se guarda una foto de cuánto tienes vencido, para que puedas ver la tendencia.</div>`
+      : `<div class="card"><div class="hint" style="margin-bottom:8px;">Saldo vencido al final de cada día registrado.</div>` +
+        list.map(s => `
+        <div class="trend-row">
+          <span class="trend-date">${s.fecha}</span>
+          <div class="trend-bar-wrap"><div class="trend-bar" style="width:${Math.round((s.totalVencido/maxVal)*100)}%;"></div></div>
+          <span class="trend-val">${fmt(s.totalVencido)}</span>
+        </div>
+      `).join('') + `</div>`;
+  }
+  el.innerHTML = subtabsHtml + body;
+  el.querySelectorAll('.subtabs button').forEach(b=>{
+    b.addEventListener('click', ()=>{ historialSubtab = b.dataset.sub; drawHistorial(); });
+  });
+}
+
+// ---------- Init ----------
+(async function init(){
+  await loadCuentas();
+  await tomarSnapshotSiHaceFalta();
+  renderResumen();
+})();
+</script>
+</body>
+</html>
