@@ -194,6 +194,7 @@ window.storage = {
       if(error) throw error;
       const value = data ? data.value : null;
       if(value !== null) localStorage.setItem('beeplus_cache_' + key, value);
+      else localStorage.removeItem('beeplus_cache_' + key);
       return { value };
     }catch(e){
       // Sin conexión o muy lenta: usamos el último valor bueno conocido.
@@ -303,6 +304,7 @@ async function importarCarteraCSV(file){
   }
   const isoDate = /^\d{4}-\d{2}-\d{2}$/;
   const hoy = todayISO();
+  const loteId = 'lote_'+Date.now();
   let importadas = 0, saltadas = 0, totalImportado = 0;
   for(let r=1;r<rows.length;r++){
     const row = rows[r];
@@ -321,13 +323,13 @@ async function importarCarteraCSV(file){
         abonos.push({monto: Math.min(abonado, monto), fecha, nota:'Abono inicial (importado)'});
       }
     }
-    cuentas.push({ id:'c_'+Date.now()+'_'+importadas+'_'+Math.floor(Math.random()*1000), cliente, monto, fecha, fechaVenc, notas, abonos });
+    cuentas.push({ id:'c_'+Date.now()+'_'+importadas+'_'+Math.floor(Math.random()*1000), cliente, monto, fecha, fechaVenc, notas, abonos, lote: loteId });
     importadas++;
     totalImportado += monto;
   }
   if(importadas>0){
     await saveCuentas();
-    await logHistorial('importacion', 'Importación CSV', totalImportado, `${importadas} cuenta(s) importada(s)` + (saltadas>0?`, ${saltadas} fila(s) omitida(s)`:''));
+    await logHistorial('importacion', 'Importación CSV', totalImportado, `${importadas} cuenta(s) importada(s)` + (saltadas>0?`, ${saltadas} fila(s) omitida(s)`:''), loteId);
   }
   showToast(`Importadas ${importadas} cuenta(s)` + (saltadas>0 ? `, ${saltadas} fila(s) omitida(s)` : ''));
   renderActiveTab();
@@ -378,10 +380,29 @@ async function saveHistorial(){
   try{ await window.storage.set('historial', JSON.stringify(historial), true); }
   catch(e){ /* no bloquea la operación principal si falla el registro */ }
 }
-async function logHistorial(tipo, cliente, monto, detalle){
+async function logHistorial(tipo, cliente, monto, detalle, lote){
   if(!historialLoaded) await loadHistorial();
-  historial.unshift({ id:'h_'+Date.now()+'_'+Math.floor(Math.random()*1000), ts: Date.now(), fecha: todayISO(), tipo, cliente, monto, detalle: detalle||'' });
+  historial.unshift({ id:'h_'+Date.now()+'_'+Math.floor(Math.random()*1000), ts: Date.now(), fecha: todayISO(), tipo, cliente, monto, detalle: detalle||'', lote: lote||null });
   await saveHistorial();
+}
+
+// Deshacer una importación completa: borra las cuentas de ese lote y el
+// propio registro de "Importación CSV" del historial, sin dejar rastro
+// (útil cuando se sube el mismo CSV por error, sin ensuciar el historial).
+async function deshacerImportacion(historialId){
+  if(!cuentasLoaded) await loadCuentas();
+  const entrada = historial.find(h=>h.id===historialId);
+  if(!entrada || !entrada.lote) return;
+  if(!window.confirm('¿Deshacer esta importación? Se eliminarán todas las cuentas que trajo y no quedará registro de ella en el historial.')) return;
+  const antes = cuentas.length;
+  cuentas = cuentas.filter(c => c.lote !== entrada.lote);
+  const eliminadas = antes - cuentas.length;
+  await saveCuentas();
+  historial = historial.filter(h => h.id !== historialId);
+  await saveHistorial();
+  showToast(`Importación deshecha (${eliminadas} cuenta(s) eliminadas)`);
+  renderActiveTab();
+  if(document.querySelector('nav.tabs button.active').dataset.tab === 'historial') drawHistorial();
 }
 
 // ---------- Snapshots (cartera vencida en el tiempo) ----------
@@ -791,6 +812,7 @@ function drawHistorial(){
           <div class="log-body">
             <div class="log-title">${TIPO_LABEL[h.tipo] || h.tipo} — ${escapeHtml(h.cliente)}</div>
             <div class="log-meta">${h.fecha}${h.detalle ? ' · '+escapeHtml(h.detalle) : ''}</div>
+            ${(h.tipo==='importacion' && h.lote) ? `<button data-deshacer-import="${h.id}" style="margin-top:6px;padding:5px 10px;border:1px solid var(--red-soft);color:var(--red);background:#fff;border-radius:6px;font-size:11.5px;font-weight:600;cursor:pointer;">Deshacer esta importación</button>` : ''}
           </div>
           <div class="log-amount" style="color:${h.tipo==='eliminacion'?'var(--red)':'var(--ink)'};">${fmt(h.monto)}</div>
         </div>
@@ -834,6 +856,9 @@ function drawHistorial(){
   el.innerHTML = subtabsHtml + body;
   el.querySelectorAll('.subtabs button').forEach(b=>{
     b.addEventListener('click', ()=>{ historialSubtab = b.dataset.sub; drawHistorial(); });
+  });
+  el.querySelectorAll('[data-deshacer-import]').forEach(b=>{
+    b.addEventListener('click', ()=> deshacerImportacion(b.dataset.deshacerImport));
   });
 }
 
