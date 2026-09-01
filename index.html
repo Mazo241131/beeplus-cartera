@@ -140,6 +140,7 @@
   <header class="top">
     <h1>BeePlus &mdash; cartera</h1>
     <p>Cuentas por cobrar, aparte del pedidos · abre siempre este mismo enlace</p>
+    <p id="sync-badge" style="margin-top:4px;font-size:12px;font-weight:600;"></p>
   </header>
   <nav class="tabs">
     <button data-tab="resumen" class="active">Resumen</button>
@@ -183,6 +184,12 @@ function conTimeout(promise, ms){
     new Promise((_, reject) => setTimeout(() => reject(new Error('tiempo de espera agotado')), ms))
   ]);
 }
+function setSyncBadge(ok){
+  const el = document.getElementById('sync-badge');
+  if(!el) return;
+  if(ok){ el.textContent = '🟢 Conectado — viendo datos del servidor'; el.style.color = 'var(--green-ok)'; }
+  else { el.textContent = '🟠 Sin conexión al servidor — mostrando la última copia guardada en este equipo'; el.style.color = 'var(--red)'; }
+}
 window.storage = {
   async get(key){
     try{
@@ -195,20 +202,28 @@ window.storage = {
       const value = data ? data.value : null;
       if(value !== null) localStorage.setItem('beeplus_cache_' + key, value);
       else localStorage.removeItem('beeplus_cache_' + key);
+      setSyncBadge(true);
       return { value };
     }catch(e){
       // Sin conexión o muy lenta: usamos el último valor bueno conocido.
+      setSyncBadge(false);
       return { value: localStorage.getItem('beeplus_cache_' + key) };
     }
   },
   async set(key, value){
     localStorage.setItem('beeplus_cache_' + key, value);
-    if(!sb) throw new Error('Sin conexión con el servidor');
-    const { error } = await conTimeout(
-      sb.from('app_state').upsert({ key, value, updated_at: new Date().toISOString() }),
-      8000
-    );
-    if(error) throw error;
+    try{
+      if(!sb) throw new Error('Sin conexión con el servidor');
+      const { error } = await conTimeout(
+        sb.from('app_state').upsert({ key, value, updated_at: new Date().toISOString() }),
+        8000
+      );
+      if(error) throw error;
+      setSyncBadge(true);
+    }catch(e){
+      setSyncBadge(false);
+      throw e;
+    }
   }
 };
 
